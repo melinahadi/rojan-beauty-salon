@@ -48,7 +48,7 @@ export default function Header() {
           {isBookingPage ? (
             <Link
               to="/"
-              className="hidden md:inline-block bg-cream text-charcoal px-6 py-2.5 text-sm border border-charcoal/20 hover:border-charcoal/40 transition-colors"
+              className="hidden md:inline-block bg-charcoal text-cream px-6 py-2.5 text-sm border border-charcoal/20 hover:border-charcoal/40 transition-colors"
             >
               بازگشت به صفحه اصلی
             </Link>
@@ -166,7 +166,7 @@ export default function Header() {
             </motion.div>
           )}
         </AnimatePresence>,
-        document.body
+        document.body,
       )}
     </header>
   );
