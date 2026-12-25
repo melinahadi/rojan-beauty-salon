@@ -1,5 +1,5 @@
-import { useState, useEffect, useLayoutEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "../lib/supabaseClient";
 import { useAuth } from "../hooks/useAuth";
@@ -10,7 +10,6 @@ import DateTimeStep from "../components/booking/DateTimeStep";
 import ConfirmStep from "../components/booking/ConfirmStep";
 import BookingSummary from "../components/booking/BookingSummary";
 import SEO from "../components/SEO";
-import { useSearchParams } from "react-router-dom";
 import { useServices } from "../hooks/useServices";
 
 export default function BookingPage() {
@@ -31,17 +30,34 @@ export default function BookingPage() {
   const preselectedServiceId = searchParams.get("service");
   const { services } = useServices();
 
-  // هر بار که مرحله عوض می‌شود، صفحه قبل از نمایش به بالا برمی‌گردد
-  useLayoutEffect(() => {
-    window.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "instant",
-    });
+  const successRef = useRef(null);
 
+  // اسکرول به بالا هنگام تغییر مرحله
+  useLayoutEffect(() => {
+    if (done) return;
+
+    window.scrollTo(0, 0);
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
-  }, [step]);
+  }, [step, done]);
+
+  // اسکرول به ابتدای پیام موفقیت پس از ثبت رزرو
+  useEffect(() => {
+    if (!done) return;
+
+    const scrollToSuccess = () => {
+      successRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    };
+
+    const frame = requestAnimationFrame(() => {
+      requestAnimationFrame(scrollToSuccess);
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [done]);
 
   // پیش‌انتخاب سرویس از لینک ?service=
   useEffect(() => {
@@ -82,10 +98,10 @@ export default function BookingPage() {
     if (error) {
       if (error.code === "23505") {
         setSubmitError(
-          "این ساعت همین الان توسط شخص دیگه‌ای رزرو شد. لطفاً یه ساعت دیگه انتخاب کن."
+          "این ساعت همین الان توسط شخص دیگه‌ای رزرو شد. لطفاً یه ساعت دیگه انتخاب کن.",
         );
-        setStep(2); // برگردون به مرحله انتخاب تاریخ/ساعت
-        setTime(null); // ساعت انتخابی رو خالی کن تا مجبور بشه دوباره انتخاب کنه
+        setStep(2);
+        setTime(null);
       } else {
         setSubmitError("مشکلی پیش اومد، دوباره تلاش کن.");
       }
@@ -97,7 +113,10 @@ export default function BookingPage() {
 
   if (done) {
     return (
-      <section className="min-h-[75vh] flex items-center justify-center px-8 text-center">
+      <section
+        ref={successRef}
+        className="min-h-[75vh] flex items-center justify-center px-8 py-12 text-center scroll-mt-0"
+      >
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -106,7 +125,9 @@ export default function BookingPage() {
           <div className="w-16 h-16 rounded-full bg-rose-deep/10 text-rose-deep flex items-center justify-center mx-auto mb-6 text-2xl">
             ✓
           </div>
+
           <h1 className="font-display text-3xl mb-3">نوبتت ثبت شد</h1>
+
           <p className="text-charcoal-2 mb-8 max-w-sm">
             به‌زودی برای تأیید نهایی باهات تماس می‌گیریم. منتظرت هستیم.
           </p>
@@ -149,6 +170,7 @@ export default function BookingPage() {
         title="رزرو نوبت"
         description="نوبت خودت رو برای خدمات روژان آنلاین رزرو کن."
       />
+
       <StepIndicator current={step} />
 
       <div className="grid md:grid-cols-[1fr_280px] gap-12">
@@ -170,6 +192,7 @@ export default function BookingPage() {
                   }}
                 />
               )}
+
               {step === 1 && (
                 <StylistStep
                   serviceId={service?.id}
@@ -180,6 +203,7 @@ export default function BookingPage() {
                   }}
                 />
               )}
+
               {step === 2 && (
                 <DateTimeStep
                   stylistId={stylist?.id}
@@ -231,6 +255,7 @@ export default function BookingPage() {
                 مرحله بعد
               </button>
             )}
+
             {step === 2 && (
               <button
                 onClick={goNext}
@@ -240,6 +265,7 @@ export default function BookingPage() {
                 مرحله بعد
               </button>
             )}
+
             {step === 3 && (
               <button
                 onClick={handleSubmit}
