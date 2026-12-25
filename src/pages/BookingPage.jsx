@@ -33,7 +33,12 @@ export default function BookingPage() {
 
   // هر بار که مرحله عوض می‌شود، صفحه قبل از نمایش به بالا برمی‌گردد
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
+    window.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant",
+    });
+
     document.documentElement.scrollTop = 0;
     document.body.scrollTop = 0;
   }, [step]);
