@@ -115,7 +115,8 @@ export default function DateTimeStep({
           در حال بررسی روزهای خالی...
         </p>
       ) : (
-        <div className="grid grid-cols-5 sm:grid-cols-7 gap-2.5 mb-8">
+        <div className="grid grid-cols-5 sm:grid-cols-5 md:gap-x-6 md:gap-y-4 gap-2.5 mb-8">
+          {" "}
           {daysToShow.map((d) => {
             const iso = d.toISOString().slice(0, 10);
             const full = getSlotsForDate(iso).length === 0;
@@ -129,8 +130,8 @@ export default function DateTimeStep({
                   full
                     ? "border-charcoal/10 text-charcoal-2/40 cursor-not-allowed"
                     : isSelected
-                    ? "border-rose-deep bg-rose-deep text-cream"
-                    : "border-charcoal/15 hover:border-charcoal/35"
+                      ? "border-rose-deep bg-rose-deep text-cream"
+                      : "border-charcoal/15 hover:border-charcoal/35"
                 }`}
               >
                 <div className="text-[11px] mb-1 opacity-80">

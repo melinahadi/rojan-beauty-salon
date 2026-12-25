@@ -22,7 +22,8 @@ export function computeAvailableSlots({
     timeOffDates,
     bookedIntervals,
     durationMinutes,
-    slotInterval = 30,
+    slotInterval = durationMinutes,
+
 }) {
     if (!workingHour || workingHour.is_off) return [];
     if (timeOffDates.includes(dateIso)) return [];
@@ -34,7 +35,7 @@ export function computeAvailableSlots({
     for (let t = start; t + durationMinutes <= end; t += slotInterval) {
         const slotEnd = t + durationMinutes;
         const overlaps = bookedIntervals.some(
-            (b) => t < b.end && slotEnd > b.start
+            (b) => t < b.end && slotEnd > b.start,
         );
         if (!overlaps) slots.push(minutesToTime(t));
     }
